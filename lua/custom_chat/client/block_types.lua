@@ -538,8 +538,13 @@ blocks["player"] = function( value, ctx )
     end
 
     local name = SafeString( value.name )
+    local nickStyle = IsValid( value.ply ) and CustomChat.NickStyle.GetPlayerStyle( value.ply )
 
-    if #colors > 1 then
+    if nickStyle then
+        -- Custom nickname chosen by the player
+        lines[#lines + 1] = CustomChat.NickStyle.BuildJS( nickStyle, value.name, "elPlayer", "message" )
+
+    elseif #colors > 1 then
         -- If we have more than one color, create a gradient
         lines[#lines + 1] = Create.Gradient( name, ctx.font, colors[1], colors[2], "elPlayer" )
     else

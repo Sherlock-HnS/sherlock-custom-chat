@@ -371,6 +371,8 @@ img {
 	display: block;
 	width: 80%;
 }
+
+]] .. ( CustomChat.NickStyle and CustomChat.NickStyle.CSS or "" ) .. [[
 </style>
 
 <script>
@@ -537,7 +539,10 @@ window.addEventListener("contextmenu", function(ev) {
 
     if (element.src) data.url = element.src;
     if (element.className) data.class = element.className;
-    if (element._playerData) data.player = JSON.parse(element._playerData);
+    // nicknames may be split into one element per letter
+    var playerElement = element;
+    while (playerElement && !playerElement._playerData) playerElement = playerElement.parentElement;
+    if (playerElement && playerElement._playerData) data.player = JSON.parse(playerElement._playerData);
 
     CChat.OnRightClick(JSON.stringify(data));
 });

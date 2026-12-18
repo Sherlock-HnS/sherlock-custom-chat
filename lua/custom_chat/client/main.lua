@@ -393,6 +393,13 @@ function CustomChat:OpenContextMenu(data)
         self.Theme.OpenEditor()
     end):SetIcon("icon16/color_wheel.png")
 
+    if self.CanSetNickStyle(LocalPlayer()) then
+        optionsMenu:AddOption(L "context.nickname", function()
+            chat.Close()
+            CustomChat.NickStyle.OpenEditor()
+        end):SetIcon("icon16/user_edit.png")
+    end
+
     local panelFontSize = vgui.Create("DPanel", optionsMenu)
     panelFontSize:SetBackgroundColor(Color(0, 0, 0, 200))
     panelFontSize:DockPadding(8, -4, -22, 0)
