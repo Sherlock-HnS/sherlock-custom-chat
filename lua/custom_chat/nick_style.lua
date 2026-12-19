@@ -367,23 +367,16 @@ end )
 
 ------ Editor ------
 
-function NickStyle.OpenEditor()
-    if IsValid( NickStyle.editor ) then
-        NickStyle.editor:MakePopup()
-        return
-    end
-
+--- Builds the nickname editor inside `parent` (a panel docked by the caller).
+--- `onDone` is called after saving or removing the style (optional).
+function NickStyle.BuildEditor( parent, onDone )
     local L = CustomChat.GetLanguageText
     local style = NickStyle.LoadLocal()
+    local frame = parent
 
-    local frame = vgui.Create( "DFrame" )
-    frame:SetSize( 620, 500 )
-    frame:SetTitle( L "nickstyle.title" )
-    frame:SetDeleteOnClose( true )
-    frame:Center()
-    frame:MakePopup()
-
-    NickStyle.editor = frame
+    local function Done()
+        if onDone then onDone() end
+    end
 
     -- Live preview
     local preview = vgui.Create( "DHTML", frame )
@@ -520,7 +513,7 @@ function NickStyle.OpenEditor()
     btnReset.DoClick = function()
         NickStyle.SaveLocal( NickStyle.GetDefault() )
         NickStyle.SendToServer( nil )
-        frame:Close()
+        Done()
     end
 
     local btnSave = vgui.Create( "DButton", buttons )
@@ -533,11 +526,31 @@ function NickStyle.OpenEditor()
 
         NickStyle.SaveLocal( clean )
         NickStyle.SendToServer( clean )
-        frame:Close()
+        Done()
     end
 
     UpdateSecondColorVisibility()
     UpdatePreview()
+end
+
+function NickStyle.OpenEditor()
+    if IsValid( NickStyle.editor ) then
+        NickStyle.editor:MakePopup()
+        return
+    end
+
+    local frame = vgui.Create( "DFrame" )
+    frame:SetSize( 620, 500 )
+    frame:SetTitle( CustomChat.GetLanguageText( "nickstyle.title" ) )
+    frame:SetDeleteOnClose( true )
+    frame:Center()
+    frame:MakePopup()
+
+    NickStyle.editor = frame
+
+    NickStyle.BuildEditor( frame, function()
+        if IsValid( frame ) then frame:Close() end
+    end )
 end
 
 concommand.Add( "custom_chat_nickname", function()
